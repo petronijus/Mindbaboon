@@ -8,6 +8,15 @@ The single source of truth for the version is `VERSION` in `config.py`.
 
 ## [Unreleased]
 
+### Changed
+- The image carries its start command (`init_mindbaboon_db.py`, then the
+  app); `docker-compose.yml` no longer sets one. Any runtime that starts the
+  image as it is now starts it the same way.
+- `scripts/build-push.sh` builds for `linux/amd64` with buildx, also from a Mac.
+- `scripts/deploy.sh` deploys the maintainer's instance (an LXC on Proxmox made
+  from the image, rolled out by Ústředna); `scripts/secrets-push.sh` puts its
+  env file on the Proxmox host.
+
 ## [0.12.0] - 2026-09-30
 
 ### Added

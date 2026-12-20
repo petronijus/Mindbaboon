@@ -35,8 +35,9 @@ RUN mkdir -p /app/data && chmod 777 /app/data && python init_mindbaboon_db.py
 # Expose port
 EXPOSE 5000
 
-# Command to run the application
-#CMD ["gunicorn", "-w", "1", "-b", "0.0.0.0:5000", "mindbaboon:app", "--log-level", "debug", "--access-logfile", "-", "--error-logfile", "-"]
-#CMD ["python", "mindbaboon.py"]
+# Start: bring the schema of the mounted database up to date, then serve. In the image, not
+# only in docker-compose.yml, so any runtime that starts the image as it is (an LXC made from
+# it, `docker run`) starts it the same way. One process: the scheduler has no lock over SQLite.
+CMD ["sh", "-c", "python init_mindbaboon_db.py && exec python mindbaboon.py"]
 # Link this GHCR package to its source repo (auto-connects on push)
 LABEL org.opencontainers.image.source=https://github.com/petronijus/Mindbaboon

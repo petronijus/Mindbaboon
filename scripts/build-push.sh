@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build the Mindbaboon image LOCALLY and push it to GHCR. Deploy then pulls it
-# (docker compose pull) — the build does not run on the VM or in GitHub CI.
+# Build the Mindbaboon image LOCALLY and push it to GHCR. Deploy then pulls it — the build
+# does not run on the server or in GitHub CI. Always linux/amd64: a Mac builds arm64 otherwise.
 #
 # Prereqs (on your build machine):
 #   - Docker running
@@ -17,8 +17,6 @@ REG="ghcr.io/petronijus/mindbaboon"
 TAG="${MINDBABOON_TAG:-$(cat VERSION)}"
 
 echo "→ building ${REG}:${TAG} (+ latest)"
-docker build -t "${REG}:${TAG}" -t "${REG}:latest" .
-docker push "${REG}:${TAG}"
-docker push "${REG}:latest"
+docker buildx build --platform "${PLATFORM:-linux/amd64}" -t "${REG}:${TAG}" -t "${REG}:latest" --push .
 echo "✓ pushed ${REG}:{${TAG},latest}"
-echo "  Deploy:  docker compose -p mindbaboon pull && docker compose -p mindbaboon up -d"
+echo "  Deploy:  scripts/deploy.sh (or docker compose -p mindbaboon pull && docker compose -p mindbaboon up -d)"

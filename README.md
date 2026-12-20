@@ -33,9 +33,12 @@ reminder if one was already sent for the same goal within the last hour
 
 ## Run
 
-Production deployment runs on a Proxmox host (LXC or VM with Docker).
-Local Mac/dev box is only used to build and ship — never to "host" the
-service. The pieces:
+Production runs on a Proxmox host. The maintainer's instance is an LXC made
+from the image (`scripts/deploy.sh`: build and push the image, put the env
+on the host, and have Ústředna, the maintainer's home-server controller, roll it out
+beside the running one, with `/app/data` copied over). Anywhere else, run
+the image with Docker Compose as below. The local Mac/dev box is only used
+to build and ship — never to "host" the service. With Compose:
 
 1. Copy `.env.example` to `.env` and fill in SMTP creds and an API key:
    ```bash
@@ -236,7 +239,8 @@ scripts/build-push.sh        # builds + pushes ghcr.io/petronijus/mindbaboon:{VE
 Tagging `vX.Y.Z` (via the `repo-release` flow) then only validates the Docker
 build in CI and cuts a GitHub release with notes — it does **not** publish the
 image. The version is the `VERSION` file (also in the footer and `/api/health`).
-Deploy pulls the prebuilt image (`docker compose -p mindbaboon pull && up -d`).
+Deploy pulls the prebuilt image (`scripts/deploy.sh`, or with Compose
+`docker compose -p mindbaboon pull && up -d`).
 See [CHANGELOG.md](CHANGELOG.md).
 
 ## License

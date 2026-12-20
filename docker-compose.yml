@@ -17,7 +17,6 @@ services:
       - FLASK_DEBUG=0
       - FLASK_RUN_HOST=0.0.0.0
       - TZ=Europe/Prague
-    command: sh -c "python init_mindbaboon_db.py && python mindbaboon.py"
 
 volumes:
   mindbaboon_data:
