@@ -8,6 +8,14 @@ The single source of truth for the version is `VERSION` in `config.py`.
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-31
+
+### Security
+- Sign-in no longer accepts an ID token that waives its own nonce check
+  (Authlib 1.10.0, joserfc 1.8.0).
+- Updated certifi, cryptography and Werkzeug; in the MCP server also mcp 2.4.1
+  and PyJWT 2.15.1.
+
 ### Changed
 - The image carries its start command (`init_mindbaboon_db.py`, then the
   app); `docker-compose.yml` no longer sets one. Any runtime that starts the
@@ -15,7 +23,7 @@ The single source of truth for the version is `VERSION` in `config.py`.
 - `scripts/build-push.sh` builds for `linux/amd64` with buildx, also from a Mac.
 - `scripts/deploy.sh` deploys the maintainer's instance (an LXC on Proxmox made
   from the image, rolled out by Ústředna); `scripts/secrets-push.sh` puts its
-  env file on the Proxmox host.
+  env file on the Proxmox host. Both read where that is from the private overlay.
 
 ## [0.12.0] - 2026-09-30
 
