@@ -9,15 +9,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-PVE="${MINDBABOON_PROXMOX:-root@proxmox.home.arpa}"
+. scripts/overlay.sh
+need MINDBABOON_PROXMOX
+PVE="$MINDBABOON_PROXMOX"
 FILE=/etc/oci-config/mindbaboon/mindbaboon.env
 KEY_ITEM="SOPS age key (dev repos)"
 
-ENC=""
-for d in private ../private; do
-  [ -f "$d/config/env.sops" ] && { ENC="$d/config/env.sops"; break; }
-done
-[ -n "$ENC" ] || { echo "secrets-push: no overlay in ./private or ../private (clone Mindbaboon-private)" >&2; exit 1; }
+ENC="$OVERLAY/config/env.sops"
+[ -f "$ENC" ] || { echo "secrets-push: no overlay in ./private or ../private (clone Mindbaboon-private)" >&2; exit 1; }
 command -v sops >/dev/null || { echo "secrets-push: sops is missing" >&2; exit 1; }
 
 # --account is required: with two accounts, op "succeeds" with nothing.

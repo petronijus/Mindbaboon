@@ -7,11 +7,15 @@
 #
 #   scripts/deploy.sh
 #
+# Where that instance runs is in the private overlay (scripts/overlay.sh).
+#
 # Self-hosting with Docker instead: docker-compose.yml (README, "Run").
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-URL="${MINDBABOON_URL:-http://mindbaboon.home.arpa:5000}"
+. scripts/overlay.sh
+need MINDBABOON_URL
+need MINDBABOON_PROXMOX
 USTREDNA="${USTREDNA_REPO:-$HOME/Documents/Dev/ustredna}"
 [[ -x "$USTREDNA/scripts/oci-deploy.sh" ]] || {
   echo "deploy: no ustredna checkout at $USTREDNA (set USTREDNA_REPO): it rolls the image out" >&2
@@ -25,7 +29,7 @@ echo "→ secrets: $(scripts/secrets-push.sh)"
 echo "→ roll out"
 "$USTREDNA/scripts/oci-deploy.sh" mindbaboon
 
-body="$(curl -fsS -m 5 "$URL/api/health")"
+body="$(curl -fsS -m 5 "$MINDBABOON_URL/api/health")"
 running="$(printf '%s' "$body" | python3 -c 'import json, sys; print(json.load(sys.stdin)["version"])')"
 [ "$running" = "$(cat VERSION)" ] || { echo "deploy: runs $running, but VERSION is $(cat VERSION)" >&2; exit 1; }
 echo "deployed: $running"
